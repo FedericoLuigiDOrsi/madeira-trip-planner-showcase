@@ -1,5 +1,8 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Four sources (Open-Meteo, trail status, permit slots, OpenStreetMap) feed a 0 to 100 feasibility score, which feeds a Claude itinerary." width="100%">
+  <picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
+  <img src="assets/hero-light.svg" alt="Four sources (Open-Meteo, trail status, permit slots, OpenStreetMap) feed a 0 to 100 feasibility score, which feeds a Claude itinerary." width="100%">
+</picture>
 </p>
 
 <p align="center">
@@ -10,7 +13,10 @@
   <img alt="Vercel" src="https://img.shields.io/badge/Vercel-functions-0D0D0D?style=flat-square">
 </p>
 
-<img src="assets/stats.svg" alt="Eight trails, four data sources, a zero to one hundred score, two screens." width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stats-dark.svg">
+  <img src="assets/stats-light.svg" alt="Eight trails, four data sources, a zero to one hundred score, two screens." width="100%">
+</picture>
 
 ## 🧭 Abstract
 
@@ -36,7 +42,10 @@ For each trail and date it gathers the summit forecast, the trail status, the pe
 
 ## 🗺️ The engine
 
-<img src="assets/fig-engine.svg" alt="The browser gathers weather and nearby places, two server functions provide status and permit slots, a feasibility score is computed, then generateItinerary asks Claude." width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/fig-engine-dark.svg">
+  <img src="assets/fig-engine-light.svg" alt="The browser gathers weather and nearby places, two server functions provide status and permit slots, a feasibility score is computed, then generateItinerary asks Claude." width="100%">
+</picture>
 
 The feasibility score starts at 100 and loses points: a closed trail or no permits left removes everything, unsafe weather removes 60, poor weather 30, fewer than 10 permits left 20, unknown status 10. Each penalty adds a plain-language blocker, and every estimate adds a line to an "unverified" list that is shown to the user and passed to the model.
 
