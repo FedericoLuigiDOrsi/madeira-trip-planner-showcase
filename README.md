@@ -1,10 +1,22 @@
-<h1 align="center">🌋 Madeira, two trip tools</h1>
+<h1 align="center">Madeira, two trip tools</h1>
+
+<p align="center">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/hero-dark.svg">
+  <img src="docs/img/hero-light.svg" alt="Six people, one fair plan: a group trip decided by swiping, plus a hiking planner that says if a trail works today." width="100%">
+</picture>
+</p>
 
 <p align="center"><b>A group trip decided by swiping, and a hiking planner that says whether a trail is doable on a given day. Both built for a real week in Madeira in August 2026.</b></p>
 
 <p align="center">
   <img src="docs/img/madeira-flow.gif" alt="A traveller swipes through activity cards, then the generated day-by-day plan appears, then the shareable trip page" width="360">
 </p>
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/stats-dark.svg">
+  <img src="docs/img/stats-light.svg" alt="51 places in the catalogue, 11 engine unit tests, 6 areas of the island, 8 hiking trails." width="100%">
+</picture>
 
 | App | The question it answers | Where |
 |---|---|---|
@@ -26,6 +38,11 @@ Planning a week with a group of friends usually ends one of two ways: one person
 5. **Plan**: days in soft blocks (morning, lunch, afternoon, evening), one area of the island per day so nobody lives in the car, drag to reorder, share as a single page.
 
 ### The fair engine
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/how-it-works-dark.svg">
+  <img src="docs/img/how-it-works-light.svg" alt="Votes (like, must-do, veto) go through a pure deterministic engine into a plan where each item says who wanted it; the model only writes the day narrative. Data in localStorage by default, Airtable with VITE_DATA_MODE=api." width="100%">
+</picture>
 
 A pure, deterministic TypeScript module (`src/engine/generatePlan.ts`), with 11 unit tests:
 
@@ -63,11 +80,19 @@ The interface is in Italian, the language of the group. The design spec written 
 
 Hiking in Madeira is a logistics problem: the best trails need a permit that sells out days ahead, closures follow fire season, and the weather at the summit is not the weather on the coast. For each trail and date the app gathers the summit forecast, the trail status, the permit situation and what is open near the trailhead, turns them into a 0 to 100 feasibility score with the blockers spelled out, and can ask Claude for a multi-day itinerary from that context. Every number that is an estimate says so on screen.
 
-<img src="hiking-planner/assets/stats.svg" alt="Eight trails, four data sources, a zero to one hundred score, two screens." width="100%">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="hiking-planner/assets/stats-dark.svg">
+  <img src="hiking-planner/assets/stats-light.svg" alt="Eight trails, four data sources, a zero to one hundred score, two screens." width="100%">
+</picture>
 
 The full write-up, with the engine diagram, the five design choices and the honest limits, is in [`hiking-planner/README.md`](hiking-planner/README.md). The screenshots use stubbed data (flat-colour images, a synthetic forecast); the layout and the flow are the real ones.
 
 ## Architecture and technology
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/img/zoom-dark.svg">
+  <img src="docs/img/zoom-light.svg" alt="Three zoom levels: context (traveller, trip planner, open data), containers (browser, engine, functions, data), components (veto and must-do, fairness pass, daily load, fitness check)." width="100%">
+</picture>
 
 <img src="docs/img/architecture.svg" alt="Both apps: a React browser app, a pure engine, and Vercel functions that reach Airtable, a language model or the park service." width="100%">
 
