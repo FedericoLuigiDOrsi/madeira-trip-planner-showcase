@@ -1,16 +1,23 @@
-<h1 align="center">🌋 Madeira Trip Planner</h1>
+<h1 align="center">🌋 Madeira, two trip tools</h1>
 
-<p align="center"><b>A group trip decided by swiping: everyone votes on their own phone, and a fair engine turns the votes into a week-long plan that nobody feels was imposed on them.</b></p>
+<p align="center"><b>A group trip decided by swiping, and a hiking planner that says whether a trail is doable on a given day. Both built for a real week in Madeira in August 2026.</b></p>
 
 <p align="center">
   <img src="docs/img/madeira-flow.gif" alt="A traveller swipes through activity cards, then the generated day-by-day plan appears, then the shareable trip page" width="360">
 </p>
 
-## The idea
+| App | The question it answers | Where |
+|---|---|---|
+| **Group trip planner** | Six people want different things: what does a plan look like that none of them feels was imposed? | this folder (repository root) |
+| **Hiking planner** | Can I do this trail on this day, and by when must I book the permit? | [`hiking-planner/`](hiking-planner) |
+
+## 1. Group trip planner
+
+### The idea
 
 Planning a week with a group of friends usually ends one of two ways: one person decides for everyone, or the group chat goes in circles. I built this for a real trip to Madeira in August 2026. Each person spends two minutes on their phone, and the plan comes out of everybody's votes, with every item saying *who* wanted it.
 
-## How it works
+### How it works
 
 1. **Join** from a link and pick your name. No accounts, no passwords.
 2. **Profile** in 30 seconds: pace, fitness, budget, food, interests from 1 to 5.
@@ -18,7 +25,7 @@ Planning a week with a group of friends usually ends one of two ways: one person
 4. **Lobby**: see who has finished; the organiser generates the plan.
 5. **Plan**: days in soft blocks (morning, lunch, afternoon, evening), one area of the island per day so nobody lives in the car, drag to reorder, share as a single page.
 
-## The fair engine
+### The fair engine
 
 A pure, deterministic TypeScript module (`src/engine/generatePlan.ts`), with 11 unit tests:
 
@@ -36,25 +43,68 @@ A pure, deterministic TypeScript module (`src/engine/generatePlan.ts`), with 11 
   </tr>
 </table>
 
-## Design choices
+### Design choices
 
 - **The engine decides, the model only writes.** An optional AI step adds a short narrative for each day and practical tips; it never picks or removes activities.
 - **Zero setup demo.** Without configuration the app keeps everything in `localStorage`, so it runs on a laptop in one command. With `VITE_DATA_MODE=api` the same screens talk to Vercel functions backed by Airtable, and the keys never leave the server.
-- **Hiking with live context.** Trail status from the regional parks service, summit forecast from Open-Meteo (with a seasonal fallback when the date is too far out), nearby facilities from OpenStreetMap, and a reminder of when to book the permit.
+- **Hiking inside the group app.** A trail tab ranks trails by fit for the group, with live status, summit forecast and a booking reminder. The standalone version, with the full feasibility score and a Claude itinerary, is the second app below.
 - **A curated catalogue in code** (51 places and 10 restaurants across six areas of the island), plus places the group adds itself.
 
 The interface is in Italian, the language of the group. The design spec written before building is in [`docs/specs/`](docs/specs) and the design system in [`DESIGN.md`](DESIGN.md).
 
-## Built with
+## 2. Hiking planner
 
-React, Vite and TypeScript · Tailwind · framer-motion for the swipe · Leaflet for maps · Vercel serverless functions → Airtable. Written with **Claude Code** under my direction, from the spec.
+<p align="center">
+  <img src="hiking-planner/docs/screens/01-explore.png" alt="Explore: trail cards with status, summit temperature, permit price and a booking deadline message." width="23%">
+  <img src="hiking-planner/docs/screens/02-trail-detail.png" alt="Trail detail: distance, duration, climb, status, summit forecast and nearby places." width="23%">
+  <img src="hiking-planner/docs/screens/03-planner.png" alt="Planner form: dates, fitness level, regions, hours per day, base." width="23%">
+  <img src="hiking-planner/docs/screens/04-itinerary.png" alt="Generated itinerary, one card per day with a timeline." width="23%">
+</p>
+
+Hiking in Madeira is a logistics problem: the best trails need a permit that sells out days ahead, closures follow fire season, and the weather at the summit is not the weather on the coast. For each trail and date the app gathers the summit forecast, the trail status, the permit situation and what is open near the trailhead, turns them into a 0 to 100 feasibility score with the blockers spelled out, and can ask Claude for a multi-day itinerary from that context. Every number that is an estimate says so on screen.
+
+<img src="hiking-planner/assets/stats.svg" alt="Eight trails, four data sources, a zero to one hundred score, two screens." width="100%">
+
+The full write-up, with the engine diagram, the five design choices and the honest limits, is in [`hiking-planner/README.md`](hiking-planner/README.md). The screenshots use stubbed data (flat-colour images, a synthetic forecast); the layout and the flow are the real ones.
+
+## Architecture and technology
+
+<img src="docs/img/architecture.svg" alt="Both apps: a React browser app, a pure engine, and Vercel functions that reach Airtable, a language model or the park service." width="100%">
+
+| Layer | Group trip planner | Hiking planner |
+|---|---|---|
+| Front end | React 18, Vite, TypeScript, Tailwind, framer-motion (swipe), Leaflet | React 19, Vite, TypeScript, Tailwind, framer-motion, Leaflet |
+| Decision logic | `src/engine/generatePlan.ts`: pure, deterministic, 11 unit tests (Vitest) | `src/engine/`: feasibility score from weather, status, permits and amenities |
+| Back end | Vercel serverless functions in `api/` | Three Vercel functions in `hiking-planner/api/` |
+| Data | `localStorage` by default; Airtable (`Trips`, `Travelers`, `Votes`, `Catalog`) with `VITE_DATA_MODE=api` | no database; open data read live, curated trails in code |
+| AI | optional day narrative through a chat-completions endpoint; it never picks or removes activities | itinerary from Claude, server side, from an assembled fact sheet |
+| External data | Open-Meteo, OpenStreetMap, regional parks service | Open-Meteo, OpenStreetMap, parks service page, a seasonal permit estimate |
+
+Two rules hold in both apps. The deterministic code decides and the model only writes, and keys stay on the server. Written with **Claude Code** under my direction: a spec first, then the code.
+
+### Repository map
+
+| Path | What |
+|---|---|
+| `src/screens/`, `src/ui/` | the group app's screens: join, profile, swipe, lobby, plan, map, share, hiking |
+| `src/engine/` | the plan engine and its tests, plus the hiking helpers used inside the group app |
+| `src/data/` | the curated catalogue (51 places, 10 restaurants), the trails and the local store |
+| `api/` | Vercel functions behind `VITE_DATA_MODE=api` |
+| `docs/specs/`, `DESIGN.md` | the design spec written before building and the design system |
+| `hiking-planner/` | the second app, with its own `package.json`, `api/` and README |
+
+### Run it
 
 ```bash
 npm install
-npm run dev   # http://localhost:3000, demo data in localStorage
+npm run dev   # group planner, http://localhost:3000, demo data in localStorage
 npm test      # engine tests
+
+cd hiking-planner
+npm install
+npm run dev   # hiking planner; the itinerary needs ANTHROPIC_API_KEY in the function environment
 ```
 
-For the shared version: an Airtable base with `Trips`, `Travelers`, `Votes` and `Catalog`, then `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID` and `VITE_DATA_MODE=api` on Vercel.
+For the shared version of the group app: an Airtable base with `Trips`, `Travelers`, `Votes` and `Catalog`, then `AIRTABLE_API_KEY`, `AIRTABLE_BASE_ID` and `VITE_DATA_MODE=api` on Vercel. The interface is in Italian, the language of the group.
 
-<p align="center"><sub>Personal project by Federico Luigi D'Orsi · the names in the screenshots are made up</sub></p>
+<p align="center"><sub>Personal project by Federico Luigi D'Orsi · the names in the screenshots are made up · no live demo is linked on purpose</sub></p>
